@@ -63,7 +63,21 @@ class ProspectService:
         for c in candidates:
             score_candidate(c, parsed)
 
-        clusters = [g for g in consolidate(candidates) if max(c.score for c in g) >= self.s.min_relevance]
+        all_clusters = consolidate(candidates)
+        clusters = [g for g in all_clusters if max(c.score for c in g) >= self.s.min_relevance]
+        funnel: dict = {
+            "candidates": len(candidates),
+            "candidates_by_platform": {pl: sum(1 for c in candidates if c.platform == pl) for pl in sorted({c.platform for c in candidates})},
+            "entities_after_dedup": len(all_clusters),
+            "passed_deterministic": len(clusters),
+            "failed_deterministic_sample": [
+                {"name": g[0].name, "platform": g[0].platform, "score": max(c.score for c in g),
+                 "interest": bool(any(c.matched_interest for c in g)), "location": bool(any(c.matched_location for c in g)),
+                 "text": g[0].text[:140]}
+                for g in sorted((g for g in all_clusters if max(c.score for c in g) < self.s.min_relevance),
+                                key=lambda g: -max(c.score for c in g))[:12]],
+            "llm_rejected": [],
+        }
         clusters.sort(key=lambda g: (-max(c.score for c in g), -len({c.platform for c in g})))
         clusters = clusters[: self.s.max_prospects * 2]
 
@@ -74,18 +88,22 @@ class ProspectService:
                 v = verdicts.get(i)
                 if v:
                     if is_rejected(v, parsed):
+                        funnel["llm_rejected"].append({"name": g[0].name, "platform": g[0].platform, "kind": v.get("kind"),
+                                                       "confidence": v.get("confidence"), "reason": v.get("reason")})
                         continue
                     for c in g:
                         c.llm_verdict = f"{v.get('kind', 'unclear')}: {v.get('reason', '')}".strip()
                 kept.append(g)
             clusters = kept
+        funnel["after_llm"] = len(clusters)
 
         prospects = [self._to_prospect(g, parsed, debug) for g in clusters[: self.s.max_prospects]]
         prospects = [p for p in prospects if p.social_link]
         log.info("query=%r prospects=%d candidates=%d search_calls=%d took_ms=%d", query, len(prospects), len(candidates),
                  self.search.calls, int((time.perf_counter() - t0) * 1000))
         return DiscoveryResponse(success=True, query=query, total_prospects=len(prospects), prospects=prospects,
-                                 parsed_query=parsed.model_dump() if debug else None, platforms=statuses if debug else None)
+                                 parsed_query=parsed.model_dump() if debug else None, platforms=statuses if debug else None,
+                                 funnel=funnel if debug else None)
 
     async def _run_platforms(self, parsed: ParsedQuery):
         async def run(pl):

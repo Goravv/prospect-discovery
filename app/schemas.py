@@ -68,6 +68,7 @@ class DiscoveryResponse(BaseModel):
     # debug-only extras
     parsed_query: Optional[dict] = None
     platforms: Optional[list[PlatformStatus]] = None
+    funnel: Optional[dict] = None  # debug: counts per pipeline stage + sample rejections
 
 
 # ---------- internal ----------
