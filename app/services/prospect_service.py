@@ -13,7 +13,7 @@ from app.services.dedup_service import consolidate
 from app.services.llm_service import LLMService
 from app.services.profile_extraction import WebsiteEnricher
 from app.services.query_service import QueryService
-from app.services.relevance_service import llm_verify, score_candidate
+from app.services.relevance_service import is_rejected, llm_verify, score_candidate
 from app.services.search_service import SearchService
 from app.utils.cache import TTLCache
 from app.utils.validators import dedupe
@@ -73,9 +73,7 @@ class ProspectService:
             for i, g in enumerate(clusters):
                 v = verdicts.get(i)
                 if v:
-                    rejected = (not v.get("relevant") and float(v.get("confidence", 0)) >= 0.6) or \
-                               (v.get("kind") == "media_or_org" and parsed.target_type == "individual")
-                    if rejected:
+                    if is_rejected(v, parsed):
                         continue
                     for c in g:
                         c.llm_verdict = f"{v.get('kind', 'unclear')}: {v.get('reason', '')}".strip()

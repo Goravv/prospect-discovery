@@ -7,6 +7,7 @@ Stage 2 (LLM, batched, optional): one call classifies the surviving, consolidate
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -19,7 +20,8 @@ log = logging.getLogger("relevance")
 
 # Accounts that are clearly media/brands/teams rather than individual fans.
 NON_PERSON = re.compile(r"\b(news|tv|radio|magazine|podcast|league|federation|association|official|tickets|store|shop|"
-                        r"highlights|live score|fan ?page|updates|media|network|hashtag)\b", re.I)
+                        r"highlights|live|fan ?page|fan ?club|updates|media|network|hashtag|club|academy|group|events?|"
+                        r"sports|team|fc|foundation|school|institute|pvt|ltd|llc|inc|company|brand|army)\b", re.I)
 
 
 def _contains(text: str, term: str) -> bool:
@@ -61,29 +63,61 @@ def score_candidate(c: Candidate, p: ParsedQuery) -> Candidate:
     return c
 
 
-LLM_SYSTEM = """You verify prospect relevance from public profile evidence. Be strict: if the evidence does not
-show the interest/role AND the location, mark relevant=false. Media outlets, teams, leagues and generic hashtag/fan pages are
-not individual prospects for fan audiences; businesses ARE valid for owner/founder audiences.
-Return JSON: {"results":[{"id":int,"relevant":bool,"kind":"person|business|media_or_org|unclear","confidence":0..1,"reason":"<=12 words"}]}"""
+LLM_SYSTEM = """You verify prospect relevance from public profile evidence. Be strict.
+Rules:
+- relevant=true only if the evidence shows the interest/role AND that the prospect is based in (not merely mentions) the target location.
+- target_type=individual: ONLY individual humans can be relevant. Companies, brands, academies, clubs, fan clubs, groups,
+  event organisers, media/news/live-stream channels -> relevant=false.
+- target_type=business: the business itself or its owner/founder/executive is relevant; media and directories are not.
+- Handles or bios pointing to a different city/country are evidence against the location.
+Return JSON: {"results":[{"id":int,"relevant":bool,"kind":"person|business|media_or_org|unclear","confidence":0..1,"reason":"<=10 words"}]}"""
+
+VERIFY_BATCH = 12
 
 
 async def llm_verify(llm: LLMService, p: ParsedQuery, groups: list[list[Candidate]]) -> dict[int, dict]:
-    """Batch-classify consolidated prospects. Returns {index: verdict}. Empty dict if LLM unavailable."""
+    """Classify consolidated prospects in small concurrent batches. Returns {index: verdict}.
+
+    Small batches keep every JSON response short (no truncation) and let one failed batch degrade
+    gracefully instead of silently skipping verification for everyone.
+    """
     if not llm.available or not groups:
         return {}
     items = []
     for i, g in enumerate(groups):
-        evidence = " | ".join(dict.fromkeys(c.text[:220] for c in g))[:500]
-        items.append({"id": i, "name": g[0].name, "platforms": sorted({c.platform for c in g}), "evidence": evidence})
-    user = (f"Target audience: {p.audience} (target_type={p.target_type}) | interest: {p.interest} | location: {p.location.label()}\n"
-            f"Prospects:\n{json.dumps(items, ensure_ascii=False)}")
-    res = await llm.complete_json(LLM_SYSTEM, user, max_tokens=60 + 40 * len(items))
-    if not res:
-        return {}
-    verdicts = {}
-    for r in res.data.get("results", []):
-        try:
-            verdicts[int(r["id"])] = r
-        except (KeyError, TypeError, ValueError):
-            continue
+        evidence = " | ".join(dict.fromkeys(c.text[:220] for c in g))[:450]
+        items.append({"id": i, "name": g[0].name, "handles": [c.handle for c in g if c.handle][:3],
+                      "platforms": sorted({c.platform for c in g}), "evidence": evidence})
+    header = (f"Target audience: {p.audience} | target_type={p.target_type} | interest: {p.interest} | "
+              f"location: {p.location.label()}\nProspects:\n")
+
+    async def run(batch: list[dict]) -> dict[int, dict]:
+        res = await llm.complete_json(LLM_SYSTEM, header + json.dumps(batch, ensure_ascii=False), max_tokens=120 + 45 * len(batch))
+        out: dict[int, dict] = {}
+        for r in (res.data.get("results", []) if res else []):
+            try:
+                out[int(r["id"])] = r
+            except (KeyError, TypeError, ValueError):
+                continue
+        return out
+
+    batches = [items[i:i + VERIFY_BATCH] for i in range(0, len(items), VERIFY_BATCH)]
+    verdicts: dict[int, dict] = {}
+    for part in await asyncio.gather(*(run(b) for b in batches)):
+        verdicts.update(part)
+    if len(verdicts) < len(items):
+        log.warning("LLM verified %d/%d prospects; unverified ones fall back to deterministic score", len(verdicts), len(items))
     return verdicts
+
+
+def is_rejected(verdict: dict, p: ParsedQuery) -> bool:
+    kind = str(verdict.get("kind", "unclear")).lower()
+    try:
+        conf = float(verdict.get("confidence", 0))
+    except (TypeError, ValueError):
+        conf = 0.0
+    if not verdict.get("relevant") and conf >= 0.5:
+        return True
+    if p.target_type == "individual" and kind in {"business", "media_or_org"}:
+        return True
+    return kind == "media_or_org"

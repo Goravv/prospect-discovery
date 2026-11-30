@@ -110,3 +110,11 @@ def name_from_title(title: str, platform: str) -> str:
     if first.lower() in generic or len(first) > 80 or len(first) < 2:
         return ""
     return first
+
+
+def clean_display_name(name: str) -> str:
+    """Drop invisible format chars (RLM/LRM/zero-width), emoji/symbols and stray punctuation at the edges."""
+    name = "".join(ch for ch in name if unicodedata.category(ch) not in {"Cf", "Cc", "Co", "Cs"})
+    name = "".join(ch if unicodedata.category(ch) not in {"So", "Sk", "Sm"} else " " for ch in name)
+    name = " ".join(name.split()).strip(" -|•·,.:;_")
+    return name

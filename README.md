@@ -65,7 +65,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 4000
 Minimum keys: **one search backend** (Serper gives 2,500 free queries) and optionally **one LLM key**. Without an LLM key the API still works using the rule-based parser and deterministic relevance only.
 
 ```bash
-pytest -q                                   # 21 tests, no network needed (search is mocked)
+pytest -q                                   # 24 tests, no network needed (search is mocked)
 python -m scripts.run_test_queries          # runs the 5 assessment queries, saves real responses to samples/
 python -m scripts.benchmark_llm             # measures each configured LLM → benchmarks/llm_results.md
 ```
@@ -151,7 +151,17 @@ Token budget: intent ≈ 450 in / 150 out; verification ≈ 1,850 in / 600 out �
 
 Search is the bigger cost: ~15 search calls per uncached request ≈ $0.015 at Serper's entry rate ($50 / 50k queries) — so caching and `ENABLED_PLATFORMS` matter more than the LLM choice.
 
-**Expected response time (estimate):** 4–10 s uncached (LLM parse ~1 s, parallel search ~1–2 s, website enrichment ≤ HTTP_TIMEOUT, LLM verify ~1–2 s); < 50 ms for cached queries.
+**Response time — measured (30 Nov 2026, local run, Serper + Gemini 3.5 Flash-Lite + YouTube Data API, uncached):**
+
+| Query | Prospects | Time |
+|---|---|---|
+| Football lovers in Washington DC in USA | 24 | 15.4 s |
+| Digital marketing agency owners in New York USA | 25 | 11.2 s |
+| Startup founders in London UK | 5 | 14.8 s |
+| Cricket lovers in Ahmedabad India | 13 | 12.6 s |
+| Restaurant owners in Dubai UAE | 5 | 14.5 s |
+
+(First run, before the relevance fixes in commit "Stricter relevance verification" — see `samples/run_log.txt` for the latest run.) Repeated queries are served from the response cache in < 50 ms. The time is dominated by ~15 parallel search calls and website enrichment; lowering `MAX_WEBSITE_FETCHES` / `HTTP_TIMEOUT` or narrowing `ENABLED_PLATFORMS` trades recall for latency.
 
 ### Final recommendation
 - **Primary: Anthropic Claude Haiku 5.5 (`claude-haiku-5-5`)** — lowest per-token price of the group, 1M context, fast, and good at following a strict JSON schema; ≈ $0.0006 per request.

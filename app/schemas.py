@@ -113,6 +113,12 @@ class Candidate(BaseModel):
     platform: PlatformName
     url: str
     name: str
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _clean_name(cls, v):
+        from app.utils.normalizers import clean_display_name
+        return clean_display_name(str(v or ""))
     handle: Optional[str] = None
     text: str = ""                     # title + snippet / bio used as evidence
     source_url: str                    # where we saw it (search result / API)

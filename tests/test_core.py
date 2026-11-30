@@ -143,3 +143,51 @@ def test_parse_hub_single_entity():
 
 def test_parse_hub_rejects_listing_pages():
     assert parse_hub(LISTING_HTML, "https://list.example.org/") == []
+
+
+# ---------- regression tests from the first live run ----------
+
+def test_names_are_cleaned():
+    c = Candidate(platform="LinkedIn", url="https://www.linkedin.com/in/a", name="‏Khalid Hussain‏", source_url="s")
+    assert c.name == "Khalid Hussain"
+    c = Candidate(platform="YouTube", url="https://www.youtube.com/@a", name="🏏 Cricket Ahmedabad 🏏", source_url="s")
+    assert c.name == "Cricket Ahmedabad"
+
+
+def test_org_accounts_rejected_for_individual_targets():
+    from app.services.relevance_service import is_rejected
+    fans, owners = rule_parse("Cricket lovers in Ahmedabad India"), rule_parse("Restaurant owners in Dubai UAE")
+    business = {"relevant": True, "kind": "business", "confidence": 0.9}
+    person = {"relevant": True, "kind": "person", "confidence": 0.9}
+    assert is_rejected(business, fans) and not is_rejected(person, fans)
+    assert not is_rejected(business, owners)
+    assert is_rejected({"relevant": False, "kind": "person", "confidence": 0.7}, owners)
+    assert is_rejected({"relevant": True, "kind": "media_or_org", "confidence": 0.9}, owners)
+    for org in ("Unicorn Cricket Club", "SUNRISING CRICKET ACADEMY", "IKON LIVE EVENTS", "Ahmedabad Cricket Morning Group"):
+        c = score_candidate(Candidate(platform="YouTube", url="https://www.youtube.com/@x", name=org,
+                                      text=f"{org}. cricket in Ahmedabad", source_url="s"), fans)
+        assert c.score < 0.55, org
+
+
+def test_llm_verify_batches_and_survives_partial_failure():
+    from app.services.relevance_service import VERIFY_BATCH, llm_verify
+    from app.services.llm_service import LLMResult
+
+    class FlakyLLM:
+        available = True
+        calls = 0
+
+        async def complete_json(self, system, user, max_tokens=0):
+            import json as _j
+            FlakyLLM.calls += 1
+            batch = _j.loads(user.split("Prospects:\n", 1)[1])
+            if batch[0]["id"] == 0:
+                return None  # first batch fails
+            return LLMResult({"results": [{"id": b["id"], "relevant": True, "kind": "person", "confidence": 0.9} for b in batch]},
+                             "fake", "m", 0, 0, 0)
+
+    p = _p()
+    groups = [[Candidate(platform="X", url=f"https://x.com/u{i}", name=f"User {i}", source_url="s")] for i in range(VERIFY_BATCH + 3)]
+    verdicts = asyncio.run(llm_verify(FlakyLLM(), p, groups))
+    assert FlakyLLM.calls == 2
+    assert set(verdicts) == set(range(VERIFY_BATCH, VERIFY_BATCH + 3))
