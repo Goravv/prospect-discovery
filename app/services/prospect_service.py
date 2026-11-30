@@ -41,7 +41,8 @@ class ProspectService:
         if cached:
             return cached
         resp = await self._discover(query, debug)
-        if resp.success and resp.total_prospects:
+        # Never cache a degraded answer (LLM verification incomplete) - retry fresh next time.
+        if resp.success and resp.total_prospects and getattr(self, "_last_fully_verified", True):
             self.result_cache.set(key, resp)
         return resp
 
@@ -82,7 +83,10 @@ class ProspectService:
         clusters = clusters[: self.s.max_prospects * 2]
 
         if self.s.llm_relevance_enabled:
-            verdicts = await llm_verify(self.llm, parsed, clusters)
+            verdicts = await llm_verify(self.llm, parsed, clusters) if self.llm.available else {}
+            coverage = len(verdicts) / len(clusters) if clusters else 1.0
+            funnel["llm_coverage"] = round(coverage, 2)
+            fully_verified = coverage == 1.0 or not self.llm.available
             kept = []
             for i, g in enumerate(clusters):
                 v = verdicts.get(i)
@@ -93,8 +97,16 @@ class ProspectService:
                         continue
                     for c in g:
                         c.llm_verdict = f"{v.get('kind', 'unclear')}: {v.get('reason', '')}".strip()
+                elif parsed.target_type == "individual" and self.llm.available:
+                    # Unverified while the LLM is configured: fail closed for individual audiences.
+                    # Partial outage -> drop it; full outage -> keep only non-website (social) candidates.
+                    if coverage > 0 or any(c.website for c in g):
+                        funnel["llm_rejected"].append({"name": g[0].name, "platform": g[0].platform, "kind": "unverified",
+                                                       "confidence": None, "reason": "LLM verification unavailable"})
+                        continue
                 kept.append(g)
             clusters = kept
+            self._last_fully_verified = fully_verified
         funnel["after_llm"] = len(clusters)
 
         prospects = [self._to_prospect(g, parsed, debug) for g in clusters[: self.s.max_prospects]]

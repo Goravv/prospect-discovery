@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -76,10 +77,25 @@ class LLMService:
     async def complete_json(self, system: str, user: str, max_tokens: int = 800) -> Optional[LLMResult]:
         for provider in self.providers:
             start = time.perf_counter()
-            try:
-                data, tin, tout = await getattr(self, f"_{provider}")(system, user, max_tokens)
-            except Exception as exc:  # network, 4xx/5xx, bad JSON -> try next provider
-                log.warning("LLM provider %s failed: %s", provider, exc)
+            data = None
+            for attempt in range(3):
+                try:
+                    data, tin, tout = await getattr(self, f"_{provider}")(system, user, max_tokens)
+                    break
+                except httpx.HTTPStatusError as exc:
+                    code = exc.response.status_code
+                    if code in (429, 500, 502, 503, 504) and attempt < 2:
+                        ra = exc.response.headers.get("retry-after", "")
+                        wait = min(float(ra), 8.0) if ra.replace(".", "", 1).isdigit() else 1.5 * (attempt + 1)
+                        log.warning("LLM provider %s HTTP %s, retrying in %.1fs", provider, code, wait)
+                        await asyncio.sleep(wait)
+                        continue
+                    log.warning("LLM provider %s failed: HTTP %s", provider, code)
+                    break
+                except Exception as exc:  # network, bad payload -> next provider
+                    log.warning("LLM provider %s failed: %s", provider, type(exc).__name__)
+                    break
+            else:
                 continue
             if data is None:
                 log.warning("LLM provider %s returned non-JSON output", provider)

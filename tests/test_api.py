@@ -83,3 +83,24 @@ def test_debug_mode_exposes_evidence():
     assert body["parsed_query"]["location"]["city"] == "Ahmedabad"
     assert all("evidence" in p for p in body["prospects"])
     assert any(s["platform"] == "YouTube" for s in body["platforms"])
+
+
+def test_llm_outage_fails_closed_and_is_not_cached():
+    client = make_client()
+    svc = main._service
+
+    class DownLLM:
+        available = True
+        providers = ["gemini"]
+
+        async def complete_json(self, *a, **k):
+            return None
+
+    svc.llm = DownLLM()
+    svc.queries.llm = svc.llm
+    svc.s = svc.s.__class__(**{**svc.s.__dict__, "llm_relevance_enabled": True})
+    r = client.post("/prospect-discovery?debug=true", json={"query": "Cricket lovers in Ahmedabad India"}).json()
+    assert r["success"] and r["funnel"]["llm_coverage"] == 0.0
+    names = [p["name"] for p in r["prospects"]]
+    assert "Aarav Shah" in names                 # social profiles still served on full outage
+    assert svc.result_cache.get(("cricket lovers in ahmedabad india", True)) is None  # degraded -> not cached
