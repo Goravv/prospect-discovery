@@ -189,7 +189,7 @@ def test_llm_verify_batches_and_survives_partial_failure():
     p = _p()
     groups = [[Candidate(platform="X", url=f"https://x.com/u{i}", name=f"User {i}", source_url="s")] for i in range(VERIFY_BATCH + 3)]
     verdicts = asyncio.run(llm_verify(FlakyLLM(), p, groups))
-    assert FlakyLLM.calls == 2
+    assert FlakyLLM.calls == 3  # 2 batches + 1 retry of the failed one
     assert set(verdicts) == set(range(VERIFY_BATCH, VERIFY_BATCH + 3))
 
 
@@ -245,3 +245,14 @@ def test_post_author_becomes_candidate():
     c = hit_to_candidate(SearchHit("Neha (@neha.c) on Threads", "https://www.threads.net/@neha.c/post/Cxyz", "cricket", "", "t"))
     assert c.url == "https://www.threads.net/@neha.c"
     assert hit_to_candidate(SearchHit("x", "https://x.com/i/status/1", "", "", "t")) is None
+
+
+def test_events_and_shows_rejected_for_founder_queries():
+    p = rule_parse("Startup founders in London UK")
+    for org in ("Britain's Got Startups", "Skills4Startups Festival Roadshow UK", "London Startup Summit"):
+        c = score_candidate(Candidate(platform="YouTube", url="https://www.youtube.com/@x", name=org,
+                                      text=f"{org}. startup founder events in London", source_url="s"), p)
+        assert c.score < 0.55, org
+    person = score_candidate(Candidate(platform="X", url="https://x.com/k", name="Kerry Jones",
+                                       text="Kerry Jones. Startup founder based in London", source_url="s"), p)
+    assert person.score >= 0.55

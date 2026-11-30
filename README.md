@@ -2,7 +2,7 @@
 
 FastAPI service that takes a natural-language audience query ("Cricket lovers in Ahmedabad India"), discovers **public** prospects on LinkedIn, X, YouTube, Instagram, Facebook, Threads, plus **published** emails and WhatsApp links, merges duplicate identities, filters for relevance, and returns validated JSON.
 
-- **Live demo:** `<YOUR_DEPLOY_URL>` · **Endpoint:** `POST <YOUR_DEPLOY_URL>/prospect-discovery` · **Docs:** `<YOUR_DEPLOY_URL>/docs`
+- **Live demo:** `https://prospect-discovery-api-8i35.onrender.com` · **Endpoint:** `POST https://prospect-discovery-api-8i35.onrender.com/prospect-discovery` · **Docs:** `https://prospect-discovery-api-8i35.onrender.com/docs`
 
 ---
 

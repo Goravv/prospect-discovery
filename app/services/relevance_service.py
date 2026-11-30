@@ -21,7 +21,8 @@ log = logging.getLogger("relevance")
 # Accounts that are clearly media/brands/teams rather than individual fans.
 NON_PERSON = re.compile(r"\b(news|tv|radio|magazine|podcast|league|federation|association|official|tickets|store|shop|"
                         r"highlights|live|fan ?page|fan ?club|updates|media|network|hashtag|club|academy|group|events?|"
-                        r"sports|team|fc|foundation|school|institute|pvt|ltd|llc|inc|company|brand|army)\b", re.I)
+                        r"sports|team|fc|foundation|school|institute|pvt|ltd|llc|inc|company|brand|army|festival|roadshow|summit|"
+                        r"conference|expo|awards|show|community|hub|accelerator|incubator|ventures|capital|startups)\b", re.I)
 
 
 def _contains(text: str, term: str) -> bool:
@@ -53,7 +54,7 @@ def score_candidate(c: Candidate, p: ParsedQuery) -> Candidate:
     else:
         audience = 1.0 if c.matched_audience else 0.6  # interest mention on a personal profile implies fandom
     authenticity = 1.0
-    if p.target_type == "individual" and not p.is_business_audience and NON_PERSON.search(c.name):
+    if p.target_type == "individual" and NON_PERSON.search(c.name):
         authenticity = 0.4
 
     score = (0.4 * interest + 0.35 * location + 0.25 * audience) * authenticity
@@ -105,6 +106,10 @@ async def llm_verify(llm: LLMService, p: ParsedQuery, groups: list[list[Candidat
     verdicts: dict[int, dict] = {}
     for part in await asyncio.gather(*(run(b) for b in batches)):
         verdicts.update(part)
+    missing = [it for it in items if it["id"] not in verdicts]
+    if missing:  # one retry for items whose batch failed or was truncated
+        for part in await asyncio.gather(*(run(missing[i:i + VERIFY_BATCH]) for i in range(0, len(missing), VERIFY_BATCH))):
+            verdicts.update(part)
     if len(verdicts) < len(items):
         log.warning("LLM verified %d/%d prospects; unverified ones fall back to deterministic score", len(verdicts), len(items))
     return verdicts
