@@ -48,6 +48,26 @@
       ]
     },
     {
+      "name": "Mark Mason",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/mark-mason-5b0b93127"
+        }
+      ]
+    },
+    {
+      "name": "Philip Mann",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/philip-mann-83663b133"
+        }
+      ]
+    },
+    {
       "name": "Andrea Shaw",
       "location": "New York, United States",
       "social_link": [
@@ -68,16 +88,6 @@
       ]
     },
     {
-      "name": "iPullRank Digital Marketing Agency",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "X",
-          "link": "https://x.com/iPullRank"
-        }
-      ]
-    },
-    {
       "name": "Sam Sherman",
       "location": "New York, United States",
       "social_link": [
@@ -94,16 +104,6 @@
         {
           "platform": "Threads",
           "link": "https://www.threads.net/@formerlyknownashashtag"
-        }
-      ]
-    },
-    {
-      "name": "ShiruDigi",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "Threads",
-          "link": "https://www.threads.net/@shirudigi"
         }
       ]
     },
@@ -158,52 +158,52 @@
       ]
     },
     {
-      "name": "Maurice Rahmey",
+      "name": "verdictdigitalmarketing",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "X",
-          "link": "https://x.com/mrahmey"
+          "link": "https://x.com/verdict_digital"
         }
       ]
     },
     {
-      "name": "Star Tech SEO",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "X",
-          "link": "https://x.com/startechseo"
-        }
-      ]
-    },
-    {
-      "name": "Ray Jones Digital",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "X",
-          "link": "https://x.com/rayjones_seo"
-        }
-      ]
-    },
-    {
-      "name": "Hudson Creative",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "X",
-          "link": "https://x.com/hudsoncreate"
-        }
-      ]
-    },
-    {
-      "name": "WhosTalkin SEO New York City",
+      "name": "Digital Marketing Agency NYC",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "Instagram",
-          "link": "https://www.instagram.com/seonewyorkcity"
+          "link": "https://www.instagram.com/rootsmarketingagency"
+        }
+      ]
+    },
+    {
+      "name": "DIGITAL MARKETING AGENCY",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/jettercy"
+        }
+      ]
+    },
+    {
+      "name": "Digital Marketing NYC",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/digital_marketing_new_york"
+        }
+      ]
+    },
+    {
+      "name": "THE SETTERS AGENCY",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/thesetters.agency"
         }
       ]
     },
@@ -214,6 +214,26 @@
         {
           "platform": "Facebook",
           "link": "https://www.facebook.com/Clickmen.us"
+        }
+      ]
+    },
+    {
+      "name": "Mind Marketing Digital Agency",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Facebook",
+          "link": "https://www.facebook.com/mindmarketingusa"
+        }
+      ]
+    },
+    {
+      "name": "Ebrandz",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Facebook",
+          "link": "https://www.facebook.com/eBrandzInc"
         }
       ]
     },
@@ -238,12 +258,12 @@
       ]
     },
     {
-      "name": "Mitra Creative - New York City, New York Web Design and Digital Marketing",
+      "name": "CgColors - New York's Web Design & Digital Marketing Agency",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@mitracreativenewyork"
+          "link": "https://www.youtube.com/@cgcolors"
         }
       ]
     },
@@ -254,26 +274,6 @@
         {
           "platform": "YouTube",
           "link": "https://www.youtube.com/@chimeraseonewyork7955"
-        }
-      ]
-    },
-    {
-      "name": "Hunter Digital Marketing Agency",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@hunterdigitalmarketingagency"
-        }
-      ]
-    },
-    {
-      "name": "SEO Company NYC - MyMediaPal.com",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@seocompanynycmymediapalcom"
         }
       ]
     }

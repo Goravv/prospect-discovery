@@ -1,25 +1,15 @@
 {
   "success": true,
   "query": "Cricket lovers in Ahmedabad India",
-  "total_prospects": 7,
+  "total_prospects": 6,
   "prospects": [
     {
-      "name": "Nikhil",
+      "name": "Jyran",
       "location": "Ahmedabad, Gujarat, India",
       "social_link": [
         {
           "platform": "X",
-          "link": "https://x.com/CricCrazyNIKS"
-        }
-      ]
-    },
-    {
-      "name": "Ashish Jha",
-      "location": "Ahmedabad, Gujarat, India",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/ashish-jha-858999125"
+          "link": "https://x.com/Jyran45"
         }
       ]
     },
@@ -34,42 +24,42 @@
       ]
     },
     {
-      "name": "Pratham Arora",
+      "name": "Ansh Shah",
       "location": "Ahmedabad, Gujarat, India",
       "social_link": [
         {
           "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/creative-pratham-arora"
+          "link": "https://www.linkedin.com/in/ansh-shah-3928591a6"
         }
       ]
     },
     {
-      "name": "Javeed Sheriff",
-      "location": "Ahmedabad, Gujarat, India",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/javeed-sheriff-68098926b"
-        }
-      ]
-    },
-    {
-      "name": "Dhanraj Nathwani",
+      "name": "Myshkin",
       "location": "Ahmedabad, Gujarat, India",
       "social_link": [
         {
           "platform": "X",
-          "link": "https://x.com/DhanrajNathwani"
+          "link": "https://x.com/Myshkin_kully45"
         }
       ]
     },
     {
-      "name": "Vivek Parikh",
+      "name": "ARSALAN X KKR",
+      "location": "Ahmedabad, Gujarat, India",
+      "social_link": [
+        {
+          "platform": "X",
+          "link": "https://x.com/kkrianforever"
+        }
+      ]
+    },
+    {
+      "name": "Sunil Taneja",
       "location": "Ahmedabad, Gujarat, India",
       "social_link": [
         {
           "platform": "Threads",
-          "link": "https://www.threads.net/@viv_2212"
+          "link": "https://www.threads.net/@isuniltaneja"
         }
       ]
     }

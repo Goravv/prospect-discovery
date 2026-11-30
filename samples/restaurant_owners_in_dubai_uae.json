@@ -1,7 +1,7 @@
 {
   "success": true,
   "query": "Restaurant owners in Dubai UAE",
-  "total_prospects": 16,
+  "total_prospects": 22,
   "prospects": [
     {
       "name": "Aisha Shakoor",
@@ -24,12 +24,22 @@
       ]
     },
     {
-      "name": "Noora Saeed",
+      "name": "Ziad Kamel",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/noora-saeed"
+          "link": "https://www.linkedin.com/in/ziad-kamel"
+        }
+      ]
+    },
+    {
+      "name": "Ryan Fourie",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/ryan-fourie-113681137"
         }
       ]
     },
@@ -44,24 +54,16 @@
       ]
     },
     {
-      "name": "Kish Restaurant Dubai",
+      "name": "BIK Hospitality",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
-          "platform": "Instagram",
-          "link": "https://www.instagram.com/kishrestaurantsofficial"
-        },
-        {
-          "platform": "Facebook",
-          "link": "https://www.facebook.com/kishrestaurantsofficial"
+          "platform": "Email",
+          "link": "mailto:pr@bikrestaurants.com"
         },
         {
           "platform": "Email",
-          "link": "mailto:hello@thekishrestaurant.com"
-        },
-        {
-          "platform": "Phone",
-          "link": "tel:+97142861610"
+          "link": "mailto:info@bikrestaurants.com"
         }
       ]
     },
@@ -76,61 +78,70 @@
       ]
     },
     {
-      "name": "Rahil Khan",
+      "name": "Laziz Persian Restaurant & Catering (UAE)",
+      "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/rahil-khan-145499122"
+          "platform": "Threads",
+          "link": "https://www.threads.net/@lazizpersian.ae"
         }
       ]
     },
     {
-      "name": "Deniz Restaurant Dubai",
+      "name": "Alexandros Pavlopoulos",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@denizdubairestaurant"
+          "platform": "Threads",
+          "link": "https://www.threads.net/@chefsperxos"
+        },
+        {
+          "platform": "Email",
+          "link": "mailto:sales@efzin.ae"
+        },
+        {
+          "platform": "Phone",
+          "link": "tel:+971543777212"
         }
       ]
     },
     {
-      "name": "Zula Restaurant Dubai",
+      "name": "EMIRATES SEA RESTAURANT",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@zularestaurantdubai"
+          "link": "https://www.youtube.com/@emiratessearestaurant9046"
         }
       ]
     },
     {
-      "name": "Kira Restaurant Dubai",
+      "name": "NAHATÉ Dubai Restaurant & Club",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@kirarestaurant"
+          "link": "https://www.youtube.com/@nahatedubaishorts"
         }
       ]
     },
     {
-      "name": "MughalEAzam Restaurant Dubai",
+      "name": "AL Habesha restaurant UAE",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@mughaleazamrestaurantdubai8976"
+          "link": "https://www.youtube.com/@alhabesharestaurantuaedubai"
         }
       ]
     },
     {
-      "name": "The Deck Restaurant Dubai",
+      "name": "Al Ibrahimi Restaurant UAE",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@thedeckrestaurantdubaidubai"
+          "link": "https://www.youtube.com/@alibrahimirestaurantuae"
         }
       ]
     },
@@ -145,32 +156,82 @@
       ]
     },
     {
-      "name": "Eat and drink restaurant dubai",
+      "name": "Khau Galli restaurant",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@mufeeddyd"
+          "link": "https://www.youtube.com/@khaugallirestaurant"
         }
       ]
     },
     {
-      "name": "Jadore Dubai Restaurant",
+      "name": "Kira Restaurant Dubai",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@jadoredubai.dinnershow"
+          "link": "https://www.youtube.com/@kirarestaurant"
         }
       ]
     },
     {
-      "name": "EMIRATES SEA RESTAURANT",
-      "location": "United Arab Emirates",
+      "name": "Hungry Hut Restaurant Dubai Silicon Oasis",
+      "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@emiratessearestaurant9046"
+          "link": "https://www.youtube.com/@hungryhutrestaurantdubaisi569"
+        }
+      ]
+    },
+    {
+      "name": "Ya Hala Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@yahalakaramadubai"
+        }
+      ]
+    },
+    {
+      "name": "Dining Delights Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@diningdelightsrestaurantdu6389"
+        }
+      ]
+    },
+    {
+      "name": "Karaz Restaurant",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@karazrestaurant"
+        }
+      ]
+    },
+    {
+      "name": "Old Tbilisi Georgian Restaurant in Dubai, UAE",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@oldtbilisi_uae"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Manager (Dubai)",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/letocaffe.official"
         }
       ]
     }
