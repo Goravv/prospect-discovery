@@ -15,5 +15,5 @@ class WhatsAppPlatform(Platform):
 
     def build_queries(self, p: ParsedQuery) -> list[str]:
         role = role_phrase(p) if p.is_business_audience else None
-        q = f'"wa.me" "{primary_interest_phrase(p)}" {search_location_phrase(p)}' + (f' {role}' if role else "")
+        q = f'{primary_interest_phrase(p)} {search_location_phrase(p)} whatsapp "chat with us"' + (f' {role}' if role else "")
         return [q]

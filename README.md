@@ -65,7 +65,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 4000
 Minimum keys: **one search backend** (Serper gives 2,500 free queries) and optionally **one LLM key**. Without an LLM key the API still works using the rule-based parser and deterministic relevance only.
 
 ```bash
-pytest -q                                   # 24 tests, no network needed (search is mocked)
+pytest -q                                   # 26 tests, no network needed (search is mocked)
 python -m scripts.run_test_queries          # runs the 5 assessment queries, saves real responses to samples/
 python -m scripts.benchmark_llm             # measures each configured LLM → benchmarks/llm_results.md
 ```
@@ -116,7 +116,7 @@ Extras: `GET /health` (configured providers), `?debug=true` (parsed intent — `
 `target_type` is `individual` (fans, founders, professionals: media/brand accounts are filtered out) or `business` (e.g. restaurant / agency owners, where the business's own public profiles and published contacts are valid prospects). Platform names in `social_link` are exactly: `LinkedIn, X, YouTube, Instagram, Facebook, Threads, WhatsApp, Email` — plus `Phone` (`tel:`) for published numbers that aren't WhatsApp links (disable with `INCLUDE_PHONE_LINKS=false`).
 
 ### Reliability features
-Per-platform timeout (25 s) and error isolation · retries with exponential backoff and `Retry-After` on 429/5xx · global concurrency semaphore · single-flight TTL caches for intent, search calls, robots.txt, and full responses · LLM provider fallback chain · source URLs kept for every record.
+Per-platform timeout (25 s) and error isolation · retries with exponential backoff and `Retry-After` on 429/5xx · a query rejected with HTTP 400 is retried once in simplified form · global concurrency semaphore · single-flight TTL caches for intent, search calls, robots.txt, and full responses · LLM provider fallback chain · source URLs kept for every record.
 
 ## 5. LLM research (Section 8)
 
@@ -149,7 +149,7 @@ Token budget: intent ≈ 450 in / 150 out; verification ≈ 1,850 in / 600 out �
 | Gemini 3.5 Flash-Lite | ≈ $0.0026 |
 | Gemini 3.6 Flash (standard) | ≈ $0.0090 |
 
-Search is the bigger cost: ~15 search calls per uncached request ≈ $0.015 at Serper's entry rate ($50 / 50k queries) — so caching and `ENABLED_PLATFORMS` matter more than the LLM choice.
+Search is the bigger cost: ~20–28 search calls per uncached request (2–4 query variants per platform) ≈ $0.02–0.03 at Serper's entry rate ($50 / 50k queries) — so caching and `ENABLED_PLATFORMS` matter more than the LLM choice.
 
 **Response time — measured (30 Nov 2026, local run, Serper + Gemini 3.5 Flash-Lite + YouTube Data API, uncached):**
 
@@ -192,4 +192,4 @@ tests/                  unit + API tests (mocked search)
 - LinkedIn/Instagram/Facebook/Threads/X data is whatever the search engine indexed from public pages; snippets can be stale.
 - Location for search-discovered profiles is **inferred** from public text unless a structured field exists (YouTube country) — `?debug=true` shows which.
 - Caches are in-process; use Redis for multi-instance deployments.
-- No credentials are committed; `.env` is git-ignored.
+- No credentials are committed; `.env` is git-ignored. API keys are sent in headers (`X-API-KEY`, `x-goog-api-key`), never in URLs, and HTTP client URL logging is disabled, so keys never appear in logs.

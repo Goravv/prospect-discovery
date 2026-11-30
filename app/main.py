@@ -13,6 +13,9 @@ from app.schemas import DiscoveryRequest, DiscoveryResponse
 from app.services.prospect_service import ProspectService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+# httpx logs full request URLs at INFO; keep them quiet so no credential can ever reach the logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 app = FastAPI(
     title="AI-Powered Multi-Platform Prospect Discovery API",

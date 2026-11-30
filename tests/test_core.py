@@ -191,3 +191,45 @@ def test_llm_verify_batches_and_survives_partial_failure():
     verdicts = asyncio.run(llm_verify(FlakyLLM(), p, groups))
     assert FlakyLLM.calls == 2
     assert set(verdicts) == set(range(VERIFY_BATCH, VERIFY_BATCH + 3))
+
+
+def test_search_retries_400_with_simplified_query():
+    import httpx
+    from app.config import Settings
+    from app.services.search_service import SearchService
+
+    seen = []
+
+    def handler(request: httpx.Request):
+        import json as _j
+        q = _j.loads(request.content)["q"]
+        seen.append(q)
+        if '"' in q:
+            return httpx.Response(400, json={"message": "bad query"})
+        return httpx.Response(200, json={"organic": [{"title": "t", "link": "https://x.com/a", "snippet": "s"}]})
+
+    svc = SearchService(Settings(serper_api_key="k"), client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    hits = asyncio.run(svc.search('"wa.me" "cricket" "Ahmedabad"'))
+    assert len(hits) == 1 and seen == ['"wa.me" "cricket" "Ahmedabad"', "wa.me cricket Ahmedabad"]
+
+
+def test_youtube_key_sent_in_header_not_url():
+    import httpx
+    from app.platforms.youtube import YouTubePlatform
+
+    urls, headers = [], []
+
+    def handler(request: httpx.Request):
+        urls.append(str(request.url))
+        headers.append(request.headers.get("x-goog-api-key"))
+        if "/search" in request.url.path:
+            return httpx.Response(200, json={"items": [{"id": {"channelId": "UC" + "a" * 22}}]})
+        return httpx.Response(200, json={"items": [{"id": "UC" + "a" * 22, "snippet": {"title": "Ravi", "customUrl": "@ravi", "country": "IN"}}]})
+
+    class S:
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        available = True
+
+    out = asyncio.run(YouTubePlatform(S(), api_key="SECRET").discover(_p()))
+    assert out.candidates[0].verified_location == "India"
+    assert all("SECRET" not in u for u in urls) and headers == ["SECRET", "SECRET"]

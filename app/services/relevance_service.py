@@ -70,9 +70,9 @@ Rules:
   event organisers, media/news/live-stream channels -> relevant=false.
 - target_type=business: the business itself or its owner/founder/executive is relevant; media and directories are not.
 - Handles or bios pointing to a different city/country are evidence against the location.
-Return JSON: {"results":[{"id":int,"relevant":bool,"kind":"person|business|media_or_org|unclear","confidence":0..1,"reason":"<=10 words"}]}"""
+Return JSON: {"results":[{"id":int,"relevant":bool,"kind":"person|business|media_or_org|unclear","confidence":0..1,"reason":"<=6 words"}]}"""
 
-VERIFY_BATCH = 12
+VERIFY_BATCH = 10
 
 
 async def llm_verify(llm: LLMService, p: ParsedQuery, groups: list[list[Candidate]]) -> dict[int, dict]:
@@ -92,7 +92,7 @@ async def llm_verify(llm: LLMService, p: ParsedQuery, groups: list[list[Candidat
               f"location: {p.location.label()}\nProspects:\n")
 
     async def run(batch: list[dict]) -> dict[int, dict]:
-        res = await llm.complete_json(LLM_SYSTEM, header + json.dumps(batch, ensure_ascii=False), max_tokens=120 + 45 * len(batch))
+        res = await llm.complete_json(LLM_SYSTEM, header + json.dumps(batch, ensure_ascii=False), max_tokens=300 + 90 * len(batch))
         out: dict[int, dict] = {}
         for r in (res.data.get("results", []) if res else []):
             try:

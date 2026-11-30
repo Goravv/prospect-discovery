@@ -16,6 +16,17 @@ from app.services.search_service import SearchHit, SearchService
 from app.utils.normalizers import clean_url, match_profile, name_from_title
 from app.utils.validators import extract_emails, extract_phones, extract_whatsapp
 
+
+def local_alias(p: ParsedQuery):
+    """A second, local way of writing the place (e.g. 'amdavad', 'dmv', 'nyc'), if the parser found one."""
+    city = (p.location.city or "").lower()
+    skip = {(p.location.state or "").lower(), (p.location.country or "").lower()}
+    for a in p.location_aliases:
+        a = a.lower().strip()
+        if len(a) >= 3 and a not in skip and (not city or city not in a) and "," not in a:
+            return a
+    return None
+
 TAG_RE = re.compile(r"<[^>]+>")
 
 
@@ -36,19 +47,37 @@ class Platform:
 
     # ---- query generation (deterministic, from LLM-parsed intent) ----
     def build_queries(self, p: ParsedQuery) -> list[str]:
-        loc = search_location_phrase(p)
-        kw = primary_interest_phrase(p)
-        role = role_phrase(p)
+        """2-4 complementary queries per platform.
+
+        Only the location is quoted (it is the hard requirement); interest terms stay unquoted so
+        Google can match natural bio wording ("cricket crazy", "die-hard IPL fan").
+        """
         site = self.site_filter or ""
-        queries = []
+        loc = search_location_phrase(p)
+        kws = [k for k in (p.interest_keywords or [p.interest]) if k]
+        main = kws[0]
+        alt = next((k for k in kws[1:] if k != main and len(k) > 2 and main not in k), None)
+        role = role_phrase(p)
+        qs: list[str] = []
         if p.is_business_audience and role:
-            queries.append(f'{site} "{role}" "{kw}" {loc}')
+            qs.append(f"{site} {role} {main} {loc}")
+            qs.append(f'{site} "{role}" "{alt or main}" {loc}')
+            if p.target_type == "business":
+                qs.append(f"{site} {main} owner OR founder {loc}")
         else:
-            queries.append(f'{site} "{kw}" {loc} {role or "fan"}')
-        if len(p.interest_keywords) > 1:
-            alt = p.interest_keywords[1]
-            queries.append(f'{site} "{alt}" {loc}' + (f' "{role}"' if p.is_business_audience and role else ""))
-        return [" ".join(q.split()) for q in queries]
+            qs.append(f"{site} {main} {loc}")
+            qs.append(f"{site} {main} (fan OR lover OR enthusiast OR crazy) {loc}")
+            if alt:
+                qs.append(f'{site} "{alt}" {loc}')
+            alias = local_alias(p)
+            if alias:
+                qs.append(f'{site} {main} "{alias}"')
+        out: list[str] = []
+        for q in qs:
+            q = " ".join(q.split())
+            if q not in out:
+                out.append(q)
+        return out[:4]
 
     def is_configured(self) -> tuple[bool, Optional[str]]:
         return (self.search.available, None if self.search.available else "no search API key configured")

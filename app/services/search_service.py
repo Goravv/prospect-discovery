@@ -79,7 +79,13 @@ class SearchService:
                     await asyncio.sleep(min(wait, 5))
                     delay *= 2
                     continue
-                raise SearchError(f"{self.backend} HTTP {code}") from exc
+                if code == 400 and '"' in query:
+                    simplified = " ".join(query.replace('"', " ").split())
+                    log.warning("search %s rejected query (400: %s); retrying simplified: %s",
+                                self.backend, exc.response.text[:120], simplified)
+                    query = simplified
+                    continue
+                raise SearchError(f"{self.backend} HTTP {code}: {exc.response.text[:120]}") from exc
             except httpx.TransportError as exc:
                 if attempt < 2:
                     await asyncio.sleep(delay)
@@ -98,10 +104,11 @@ class SearchService:
                 for i in r.json().get("organic", []) if i.get("link")]
 
     async def _google_cse(self, q: str, cc: Optional[str], num: int) -> list[SearchHit]:
-        params = {"key": self.s.google_cse_api_key, "cx": self.s.google_cse_cx, "q": q, "num": min(num, 10)}
+        params = {"cx": self.s.google_cse_cx, "q": q, "num": min(num, 10)}
         if cc:
             params["gl"] = cc.lower()
-        r = await self.client.get("https://www.googleapis.com/customsearch/v1", params=params)
+        r = await self.client.get("https://www.googleapis.com/customsearch/v1", params=params,
+                                  headers={"x-goog-api-key": self.s.google_cse_api_key})
         r.raise_for_status()
         return [SearchHit(i.get("title", ""), i.get("link", ""), i.get("snippet", ""), q, "google/cse")
                 for i in r.json().get("items", []) if i.get("link")]

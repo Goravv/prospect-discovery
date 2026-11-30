@@ -37,17 +37,18 @@ class YouTubePlatform(Platform):
         client = self.search.client
         loc = p.location.city or p.location.country or ""
         q = f"{primary_interest_phrase(p)} {loc}".strip()
-        params = {"part": "snippet", "type": "channel", "q": q, "maxResults": 15, "key": self.api_key}
+        params = {"part": "snippet", "type": "channel", "q": q, "maxResults": 15}
         if p.country_code:
             params["regionCode"] = p.country_code
-        r = await client.get("https://www.googleapis.com/youtube/v3/search", params=params)
+        headers = {"x-goog-api-key": self.api_key}  # header, not URL: keeps the key out of logs/proxies
+        r = await client.get("https://www.googleapis.com/youtube/v3/search", params=params, headers=headers)
         r.raise_for_status()
         ids = [i["id"]["channelId"] for i in r.json().get("items", []) if i.get("id", {}).get("channelId")]
         out = DiscoveryOutput()
         if not ids:
             return out
         r = await client.get("https://www.googleapis.com/youtube/v3/channels",
-                             params={"part": "snippet", "id": ",".join(ids), "key": self.api_key})
+                             params={"part": "snippet", "id": ",".join(ids)}, headers=headers)
         r.raise_for_status()
         for ch in r.json().get("items", []):
             sn = ch.get("snippet", {})
