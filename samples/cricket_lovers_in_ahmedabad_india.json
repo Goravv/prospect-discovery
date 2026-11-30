@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "query": "Cricket lovers in Ahmedabad India",
+  "total_prospects": 2,
+  "prospects": [
+    {
+      "name": "Jyran",
+      "location": "Ahmedabad, Gujarat, India",
+      "social_link": [
+        {
+          "platform": "X",
+          "link": "https://x.com/Jyran45"
+        }
+      ]
+    },
+    {
+      "name": "Naman Dhingra",
+      "location": "Ahmedabad, Gujarat, India",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/naman-dhingra-164a3a149"
+        }
+      ]
+    }
+  ]
+}

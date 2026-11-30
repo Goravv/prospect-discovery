@@ -1,0 +1,141 @@
+{
+  "success": true,
+  "query": "Restaurant owners in Dubai UAE",
+  "total_prospects": 13,
+  "prospects": [
+    {
+      "name": "Ziad Kamel",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/ziad-kamel"
+        }
+      ]
+    },
+    {
+      "name": "Hadi Aknin",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/hadiaknin"
+        }
+      ]
+    },
+    {
+      "name": "Gary Holliday",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/garyholliday"
+        }
+      ]
+    },
+    {
+      "name": "Anas Albayari",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/anas-albayari-b8628790"
+        }
+      ]
+    },
+    {
+      "name": "BIK Hospitality",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "Email",
+          "link": "mailto:pr@bikrestaurants.com"
+        },
+        {
+          "platform": "Email",
+          "link": "mailto:info@bikrestaurants.com"
+        }
+      ]
+    },
+    {
+      "name": "Tom Arnel",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/tomarnel"
+        }
+      ]
+    },
+    {
+      "name": "MughalEAzam Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@mughaleazamrestaurantdubai8976"
+        }
+      ]
+    },
+    {
+      "name": "Hungry Hut Restaurant Dubai Silicon Oasis",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@hungryhutrestaurantdubaisi569"
+        }
+      ]
+    },
+    {
+      "name": "EMIRATES SEA RESTAURANT",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@emiratessearestaurant9046"
+        }
+      ]
+    },
+    {
+      "name": "Dining Delights Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@diningdelightsrestaurantdu6389"
+        }
+      ]
+    },
+    {
+      "name": "Kira Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@kirarestaurant"
+        }
+      ]
+    },
+    {
+      "name": "Zula Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@zularestaurantdubai"
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Manager (Dubai)",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/letocaffe.official"
+        }
+      ]
+    }
+  ]
+}
