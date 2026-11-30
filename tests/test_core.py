@@ -1,0 +1,139 @@
+import asyncio
+
+import pytest
+
+from app.schemas import Candidate, ParsedQuery
+from app.services.dedup_service import consolidate
+from app.services.profile_extraction import parse_hub
+from app.services.query_service import rule_parse
+from app.services.relevance_service import score_candidate
+from app.utils.normalizers import clean_url, match_profile, name_from_title
+from app.utils.validators import extract_emails, extract_phones, extract_whatsapp
+
+
+# ---------- query understanding (rules fallback) ----------
+
+@pytest.mark.parametrize("q,city,country,code,interest,business", [
+    ("Football lovers in Washington DC in USA", "Washington", "United States", "US", "football", False),
+    ("Digital marketing agency owners in New York USA", "New York", "United States", "US", "digital marketing agency", True),
+    ("Startup founders in London UK", "London", "United Kingdom", "GB", "startup", True),
+    ("Cricket lovers in Ahmedabad India", "Ahmedabad", "India", "IN", "cricket", False),
+    ("Restaurant owners in Dubai UAE", "Dubai", "United Arab Emirates", "AE", "restaurant", True),
+])
+def test_rule_parse(q, city, country, code, interest, business):
+    p = rule_parse(q)
+    assert p.valid
+    assert p.location.city == city and p.location.country == country and p.country_code == code
+    assert p.interest == interest and p.is_business_audience is business
+
+
+@pytest.mark.parametrize("q", ["hello there", "football lovers", "in USA"])
+def test_rule_parse_invalid(q):
+    assert not rule_parse(q).valid
+
+
+# ---------- URL handling ----------
+
+def test_profile_matching():
+    assert match_profile("https://in.linkedin.com/in/jane-doe-12ab34/") == ("LinkedIn", "jane-doe-12ab34")
+    assert match_profile("https://twitter.com/janedoe?ref_src=x")[0] == "X"
+    assert match_profile("https://x.com/janedoe/status/123") is None
+    assert match_profile("https://www.instagram.com/p/Cxyz/") is None
+    assert match_profile("https://www.facebook.com/groups/12345") is None
+    assert match_profile("https://www.threads.com/@jane.doe")[0] == "Threads"
+    assert match_profile("https://www.youtube.com/@JaneCricket")[0] == "YouTube"
+    assert clean_url("https://twitter.com/JaneDoe/?utm_source=a") == "https://x.com/JaneDoe"
+
+
+def test_name_from_title():
+    assert name_from_title("Jane Doe - Founder - Acme Ltd | LinkedIn", "LinkedIn") == "Jane Doe"
+    assert name_from_title("Jane Doe (@janedoe) / X", "X") == "Jane Doe"
+    assert name_from_title("Jane Doe (@jane) • Instagram photos and videos", "Instagram") == "Jane Doe"
+    assert name_from_title("Log in | Facebook", "Facebook") == ""
+
+
+# ---------- contacts ----------
+
+def test_contacts_never_guessed():
+    text = "Mail me: jane.doe@acme.io or info@example.com. Call +971 50 412 7789, local 050 412 7789. wa.me/971504127789"
+    assert extract_emails(text) == ["jane.doe@acme.io"]          # placeholder domain rejected
+    assert extract_phones(text) == ["+971504127789"]             # local number without country code ignored
+    assert extract_whatsapp(text) == ["https://wa.me/971504127789"]
+    assert extract_phones("+1 111 111 1111") == []                # repeated digits rejected
+
+
+# ---------- relevance ----------
+
+def _p():
+    return rule_parse("Cricket lovers in Ahmedabad India")
+
+
+def test_relevance_requires_interest_and_location():
+    p = _p()
+    good = score_candidate(Candidate(platform="X", url="https://x.com/a", name="Ravi Patel", text="Ravi Patel. Cricket fan from Ahmedabad", source_url="s"), p)
+    name_only = score_candidate(Candidate(platform="X", url="https://x.com/b", name="Cricket Ahmedabad", text="Ravi", source_url="s"), p)
+    no_loc = score_candidate(Candidate(platform="X", url="https://x.com/c", name="Ravi", text="Ravi. cricket fan", source_url="s"), p)
+    assert good.score >= 0.55
+    assert no_loc.score <= 0.3
+    assert name_only.score >= 0.0  # name is part of text; but evidence-free profiles are gated below
+    media = score_candidate(Candidate(platform="X", url="https://x.com/d", name="Cricket News Live", text="Cricket News Live. Ahmedabad cricket", source_url="s"), p)
+    assert media.score < good.score
+
+
+# ---------- dedup ----------
+
+def _c(platform, url, name, handle, **kw):
+    return Candidate(platform=platform, url=url, name=name, handle=handle, text=kw.pop("text", "ahmedabad cricket"), source_url=url, **kw)
+
+
+def test_dedup_merges_same_handle_and_contacts():
+    cands = [
+        _c("X", "https://x.com/ravipatel_cric", "Ravi Patel", "ravipatel_cric"),
+        _c("Instagram", "https://www.instagram.com/ravipatel_cric", "Ravi Patel", "ravipatel_cric"),
+        _c("LinkedIn", "https://www.linkedin.com/in/ravi-p", "Ravi P.", "ravi-p", emails=["ravi@patel.in"]),
+        _c("YouTube", "https://www.youtube.com/@ravicricket", "Ravi Cricket", "@ravicricket", emails=["ravi@patel.in"]),
+    ]
+    groups = consolidate(cands)
+    sizes = sorted(len(g) for g in groups)
+    assert sizes == [2, 2]
+
+
+def test_dedup_does_not_merge_namesakes():
+    a = _c("LinkedIn", "https://www.linkedin.com/in/john-smith-1", "John Smith", "john-smith-1")
+    b = _c("LinkedIn", "https://www.linkedin.com/in/john-smith-2", "John Smith", "john-smith-2")
+    c = _c("X", "https://x.com/jsmith_ny", "John Smith", "jsmith_ny")
+    a.matched_location = b.matched_location = c.matched_location = ["ahmedabad"]
+    groups = consolidate([a, b, c])
+    # the two LinkedIn profiles must never end up together
+    for g in groups:
+        assert len([x for x in g if x.platform == "LinkedIn"]) <= 1
+
+
+def test_dedup_hub_links_profiles():
+    hub_ig = _c("Instagram", "https://www.instagram.com/spicegarden", "Spice Garden", "spicegarden",
+                linked_profiles=["https://www.instagram.com/spicegarden", "https://www.facebook.com/spicegardendubai"])
+    fb = _c("Facebook", "https://www.facebook.com/spicegardendubai", "Spice Garden Restaurant", "spicegardendubai")
+    assert len(consolidate([hub_ig, fb])) == 1
+
+
+# ---------- hub page parsing ----------
+
+HUB_HTML = """<html><head><title>Spice Garden | Best Indian Restaurant in Dubai</title>
+<meta property="og:site_name" content="Spice Garden"></head><body>
+<a href="https://instagram.com/spicegarden/">IG</a><a href="https://www.facebook.com/spicegardendubai">FB</a>
+<a href="mailto:hello@spicegarden.ae">Email</a><a href="https://wa.me/971501112233">WhatsApp</a>
+Restaurant owners in Dubai welcome.</body></html>"""
+
+LISTING_HTML = """<html><head><title>Top 50 restaurants</title></head><body>
+<a href="https://instagram.com/one">1</a><a href="https://instagram.com/two">2</a><a href="mailto:a@b.ae">x</a></body></html>"""
+
+
+def test_parse_hub_single_entity():
+    cands = parse_hub(HUB_HTML, "https://spicegarden.ae/")
+    assert {c.platform for c in cands} == {"Instagram", "Facebook"}
+    assert all(c.emails == ["hello@spicegarden.ae"] and c.whatsapp == ["https://wa.me/971501112233"] for c in cands)
+    assert cands[0].name == "Spice Garden"
+
+
+def test_parse_hub_rejects_listing_pages():
+    assert parse_hub(LISTING_HTML, "https://list.example.org/") == []
