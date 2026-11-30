@@ -74,7 +74,7 @@ class ProspectService:
                 v = verdicts.get(i)
                 if v:
                     rejected = (not v.get("relevant") and float(v.get("confidence", 0)) >= 0.6) or \
-                               (v.get("kind") == "media_or_org" and not parsed.is_business_audience)
+                               (v.get("kind") == "media_or_org" and parsed.target_type == "individual")
                     if rejected:
                         continue
                     for c in g:

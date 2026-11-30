@@ -97,8 +97,15 @@ class ParsedQuery(BaseModel):
     location: Location = Location()
     location_aliases: list[str] = []   # e.g. ["Washington DC", "Washington, D.C.", "DC"]
     country_code: Optional[str] = None  # ISO-3166 alpha-2, used for search localisation
+    target_type: Literal["individual", "business"] = "individual"  # who a prospect record represents
     is_business_audience: bool = False  # owners / founders -> LinkedIn heavy
     parser: str = "rules"              # "llm:<model>" or "rules"
+
+    @field_validator("target_type", mode="before")
+    @classmethod
+    def _coerce_target_type(cls, v):
+        v = str(v or "individual").strip().lower()
+        return "business" if v in {"business", "businesses", "company", "companies", "organization", "organisation"} else "individual"
 
 
 class Candidate(BaseModel):

@@ -25,6 +25,12 @@ def test_rule_parse(q, city, country, code, interest, business):
     assert p.valid
     assert p.location.city == city and p.location.country == country and p.country_code == code
     assert p.interest == interest and p.is_business_audience is business
+    assert p.target_type == ("business" if "owners" in q else "individual")
+
+
+def test_target_type_coercion():
+    assert ParsedQuery(target_type="Company").target_type == "business"
+    assert ParsedQuery(target_type="person").target_type == "individual"
 
 
 @pytest.mark.parametrize("q", ["hello there", "football lovers", "in USA"])

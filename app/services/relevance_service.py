@@ -51,7 +51,7 @@ def score_candidate(c: Candidate, p: ParsedQuery) -> Candidate:
     else:
         audience = 1.0 if c.matched_audience else 0.6  # interest mention on a personal profile implies fandom
     authenticity = 1.0
-    if not p.is_business_audience and NON_PERSON.search(c.name):
+    if p.target_type == "individual" and not p.is_business_audience and NON_PERSON.search(c.name):
         authenticity = 0.4
 
     score = (0.4 * interest + 0.35 * location + 0.25 * audience) * authenticity
@@ -75,7 +75,7 @@ async def llm_verify(llm: LLMService, p: ParsedQuery, groups: list[list[Candidat
     for i, g in enumerate(groups):
         evidence = " | ".join(dict.fromkeys(c.text[:220] for c in g))[:500]
         items.append({"id": i, "name": g[0].name, "platforms": sorted({c.platform for c in g}), "evidence": evidence})
-    user = (f"Target audience: {p.audience} | interest: {p.interest} | location: {p.location.label()}\n"
+    user = (f"Target audience: {p.audience} (target_type={p.target_type}) | interest: {p.interest} | location: {p.location.label()}\n"
             f"Prospects:\n{json.dumps(items, ensure_ascii=False)}")
     res = await llm.complete_json(LLM_SYSTEM, user, max_tokens=60 + 40 * len(items))
     if not res:

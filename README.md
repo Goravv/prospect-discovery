@@ -13,7 +13,7 @@ POST /prospect-discovery {"query": "..."}
    │
    ├─ 1. Validate input (Pydantic: 5–300 chars)
    ├─ 2. Intent parsing  ── LLM (strict JSON, validated) ──► fallback: deterministic rule parser
-   │       audience · interest · interest_keywords · audience_keywords · city/state/country · aliases · ISO code
+   │       audience · interest · target_type · interest_keywords · audience_keywords · city/state/country · aliases · ISO code
    ├─ 3. Platform-specific query generation (deterministic templates, no hardcoded queries)
    ├─ 4. Parallel discovery, each platform isolated (own timeout, own error status)
    │       Google (discovery only) · LinkedIn · X · Instagram · Facebook · Threads · YouTube Data API · WhatsApp · Email
@@ -65,7 +65,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 4000
 Minimum keys: **one search backend** (Serper gives 2,500 free queries) and optionally **one LLM key**. Without an LLM key the API still works using the rule-based parser and deterministic relevance only.
 
 ```bash
-pytest -q                                   # 20 tests, no network needed (search is mocked)
+pytest -q                                   # 21 tests, no network needed (search is mocked)
 python -m scripts.run_test_queries          # runs the 5 assessment queries, saves real responses to samples/
 python -m scripts.benchmark_llm             # measures each configured LLM → benchmarks/llm_results.md
 ```
@@ -111,7 +111,9 @@ Real responses for all five test queries are in [`samples/`](samples/) (generate
 | All sources down / unconfigured | 503 | `success:false`, `error:"No discovery source is available…"` |
 | Some platforms fail | 200 | results from the rest; per-platform status visible with `?debug=true` |
 
-Extras: `GET /health` (configured providers), `?debug=true` (parsed intent, per-platform status, evidence per prospect). Platform names in `social_link` are exactly: `LinkedIn, X, YouTube, Instagram, Facebook, Threads, WhatsApp, Email` — plus `Phone` (`tel:`) for published numbers that aren't WhatsApp links (disable with `INCLUDE_PHONE_LINKS=false`).
+Extras: `GET /health` (configured providers), `?debug=true` (parsed intent — `interest`, `audience`, `target_type`, `location{city,state,country}` — per-platform status, evidence per prospect).
+
+`target_type` is `individual` (fans, founders, professionals: media/brand accounts are filtered out) or `business` (e.g. restaurant / agency owners, where the business's own public profiles and published contacts are valid prospects). Platform names in `social_link` are exactly: `LinkedIn, X, YouTube, Instagram, Facebook, Threads, WhatsApp, Email` — plus `Phone` (`tel:`) for published numbers that aren't WhatsApp links (disable with `INCLUDE_PHONE_LINKS=false`).
 
 ### Reliability features
 Per-platform timeout (25 s) and error isolation · retries with exponential backoff and `Retry-After` on 429/5xx · global concurrency semaphore · single-flight TTL caches for intent, search calls, robots.txt, and full responses · LLM provider fallback chain · source URLs kept for every record.

@@ -29,6 +29,8 @@ Return JSON with exactly these keys:
  "interest_keywords": [string],      // 3-8 lowercase terms people would literally write in a bio/post about this interest, region-aware
                                      //   (e.g. US "football" -> "football","nfl", local team names). No generic words.
  "audience_keywords": [string],      // 2-6 lowercase role words seen in bios ("owner","founder","ceo","fan","lover"). [] for pure-interest audiences
+ "target_type": "individual"|"business", // "business" when the business itself is a valid prospect (e.g. restaurant owners,
+                                     //   agency owners); "individual" for people (fans, founders, professionals)
  "is_business_audience": bool,       // true for owners/founders/executives/professionals
  "location": {"city": string|null, "state": string|null, "country": string|null},  // full names, e.g. "District of Columbia", "United States"
  "location_aliases": [string],       // 2-6 ways the place is written in bios: "Washington DC","Washington, D.C.","DC", "DMV"
@@ -123,6 +125,7 @@ def rule_parse(query: str) -> ParsedQuery:
         aliases = aliases + ([country.lower()] if not city else [])
     return ParsedQuery(
         valid=True, audience=audience, interest=interest, interest_keywords=keywords, audience_keywords=audience_kw,
+        target_type="business" if audience == "owners" else "individual",
         is_business_audience=audience in {"owners", "founders", "executives", "managers"},
         location=Location(city=city, state=state, country=country), location_aliases=aliases,
         country_code=code, parser="rules",
