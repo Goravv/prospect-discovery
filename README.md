@@ -42,10 +42,10 @@ POST /prospect-discovery {"query": "..."}
 |---|---|---|---|
 | Google | Serper.dev / Google Programmable Search / Brave Search API | ✅ discovery only | Never emitted as a record; profile URLs are routed to the owning platform, other pages go to website enrichment |
 | LinkedIn | `site:linkedin.com/in` via search API | ✅ (indexed public data) | LinkedIn has no third-party people-search API and its terms forbid scraping; we never fetch linkedin.com |
-| X | `site:x.com` via search API | ✅ | Official X API user search needs a paid tier; `discover()` can be overridden when a token is available |
+| X | `site:x.com` via search API — profiles **and** public posts (author derived from `x.com/<handle>/status/<id>`, post kept as source) | ✅ | Official X API user search needs a paid tier; `discover()` can be overridden when a token is available |
 | Instagram | `site:instagram.com` via search API | ✅ | Graph API "Business Discovery" needs a known username, so it can't do open discovery |
 | Facebook | `site:facebook.com` via search API | ✅ | Pages Search API is restricted to approved apps; groups/events/posts filtered out |
-| Threads | `site:threads.net` via search API | ✅ | Threads API covers own content only |
+| Threads | `site:threads.net` via search API — profiles and posts (`/@<handle>/post/…`) | ✅ | Threads API covers own content only |
 | YouTube | **YouTube Data API v3** (`search.list` type=channel + `channels.list`) | ✅ official API | Falls back to search API if `YOUTUBE_API_KEY` is missing |
 | WhatsApp | Public `wa.me` / `api.whatsapp.com` links on public pages | ✅ public links only | No directory API exists; numbers are never guessed |
 | Email | Addresses published in bios / contact pages | ✅ published only | No guessing from name patterns |
@@ -65,7 +65,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 4000
 Minimum keys: **one search backend** (Serper gives 2,500 free queries) and optionally **one LLM key**. Without an LLM key the API still works using the rule-based parser and deterministic relevance only.
 
 ```bash
-pytest -q                                   # 26 tests, no network needed (search is mocked)
+pytest -q                                   # 27 tests, no network needed (search is mocked)
 python -m scripts.run_test_queries          # runs the 5 assessment queries, saves real responses to samples/
 python -m scripts.benchmark_llm             # measures each configured LLM → benchmarks/llm_results.md
 ```
@@ -188,7 +188,16 @@ scripts/                run_test_queries.py, benchmark_llm.py
 tests/                  unit + API tests (mocked search)
 ```
 
-## 7. Limitations (honest list)
+## 7. Precision over recall — measured funnel
+
+`?debug=true` returns a `funnel` (candidates per platform → after dedup → passed deterministic → LLM rejections with reasons).
+Example, "Cricket lovers in Ahmedabad India" (30 Nov 2026): 39 candidates → 37 entities → 12 passed deterministic scoring →
+8 rejected by the LLM (a mattress brand, community pages, live-stream channels, a commentator) → 4 prospects.
+Everything rejected was correctly rejected: cricket academies, clubs and associations dominate public results for this query,
+and the task explicitly prefers reliable results over volume. Recall for individual-fan queries is bounded by how many personal
+profiles/posts the search engine has indexed with both the interest and the city.
+
+## 8. Limitations (honest list)
 - LinkedIn/Instagram/Facebook/Threads/X data is whatever the search engine indexed from public pages; snippets can be stale.
 - Location for search-discovered profiles is **inferred** from public text unless a structured field exists (YouTube country) — `?debug=true` shows which.
 - Caches are in-process; use Redis for multi-instance deployments.

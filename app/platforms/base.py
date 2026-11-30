@@ -13,7 +13,7 @@ from typing import ClassVar, Optional
 from app.schemas import Candidate, ParsedQuery
 from app.services.query_service import primary_interest_phrase, role_phrase, search_location_phrase
 from app.services.search_service import SearchHit, SearchService
-from app.utils.normalizers import clean_url, match_profile, name_from_title
+from app.utils.normalizers import clean_url, match_post_author, match_profile, name_from_title
 from app.utils.validators import extract_emails, extract_phones, extract_whatsapp
 
 
@@ -100,9 +100,17 @@ class Platform:
 def hit_to_candidate(hit: SearchHit) -> Optional[Candidate]:
     """Turn a search hit into a profile Candidate if (and only if) its URL is a real profile URL."""
     matched = match_profile(hit.link)
-    if not matched:
-        return None
-    platform, handle = matched
+    if matched:
+        platform, handle = matched
+        url = clean_url(hit.link)
+    else:
+        author = match_post_author(hit.link)
+        if not author:
+            return None
+        platform, handle, url = author  # author of a public post; the post stays as source evidence
+        # Only trust the display name when the title attributes the post ("Name on X: ...", "Name (@h) on Threads").
+        if not re.search(r"\bon (?:X|Twitter|Threads|Instagram)\b|\(@", TAG_RE.sub("", hit.title)):
+            return None
     title = TAG_RE.sub("", hit.title)
     snippet = TAG_RE.sub("", hit.snippet)
     name = name_from_title(title, platform)
@@ -110,6 +118,6 @@ def hit_to_candidate(hit: SearchHit) -> Optional[Candidate]:
         return None
     text = f"{title}. {snippet}"
     return Candidate(
-        platform=platform, url=clean_url(hit.link), name=name, handle=handle, text=text, source_url=hit.link,
+        platform=platform, url=url, name=name, handle=handle, text=text, source_url=hit.link,
         emails=extract_emails(snippet), phones=extract_phones(snippet), whatsapp=extract_whatsapp(snippet),
     )

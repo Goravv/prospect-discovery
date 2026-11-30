@@ -233,3 +233,15 @@ def test_youtube_key_sent_in_header_not_url():
     out = asyncio.run(YouTubePlatform(S(), api_key="SECRET").discover(_p()))
     assert out.candidates[0].verified_location == "India"
     assert all("SECRET" not in u for u in urls) and headers == ["SECRET", "SECRET"]
+
+
+def test_post_author_becomes_candidate():
+    from app.platforms.base import hit_to_candidate
+    from app.services.search_service import SearchHit
+    c = hit_to_candidate(SearchHit('Ravi Patel on X: "What a match at Motera! #cricket"',
+                                   "https://x.com/ravi_cric/status/1234567890", "Ahmedabad cricket fan", "", "t"))
+    assert c.platform == "X" and c.url == "https://x.com/ravi_cric" and c.name == "Ravi Patel"
+    assert c.source_url.endswith("/status/1234567890")  # evidence kept
+    c = hit_to_candidate(SearchHit("Neha (@neha.c) on Threads", "https://www.threads.net/@neha.c/post/Cxyz", "cricket", "", "t"))
+    assert c.url == "https://www.threads.net/@neha.c"
+    assert hit_to_candidate(SearchHit("x", "https://x.com/i/status/1", "", "", "t")) is None

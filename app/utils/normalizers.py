@@ -27,6 +27,14 @@ RESERVED = {
     "YouTube": set(),
 }
 
+# Post URLs that carry the author's handle in the path. The author profile is derived from the
+# URL itself (not guessed); the post URL is kept as source evidence.
+POST_PATTERNS: dict[str, tuple[re.Pattern, str]] = {
+    "X": (re.compile(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/(?P<h>[A-Za-z0-9_]{1,15})/status/\d+", re.I), "https://x.com/{h}"),
+    "Threads": (re.compile(r"^https?://(?:www\.)?threads\.(?:net|com)/@(?P<h>[A-Za-z0-9_.]{1,30})/post/", re.I), "https://www.threads.net/@{h}"),
+    "Instagram": (re.compile(r"^https?://(?:www\.)?instagram\.com/(?P<h>[A-Za-z0-9_.]{1,30})/(?:p|reel)/", re.I), "https://www.instagram.com/{h}"),
+}
+
 TRACKING_PARAMS = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "igshid", "fbclid", "gclid", "ref", "ref_src", "s", "t", "hl"}
 
 
@@ -79,6 +87,18 @@ def match_profile(url: str) -> Optional[tuple[str, str]]:
     return None
 
 
+def match_post_author(url: str) -> Optional[tuple[str, str, str]]:
+    """For a post URL that embeds its author's handle, return (platform, handle, author_profile_url)."""
+    for platform, (pat, template) in POST_PATTERNS.items():
+        m = pat.match(url.strip())
+        if m:
+            h = m.group("h")
+            if h.lower() in RESERVED.get(platform, set()):
+                return None
+            return platform, h, template.format(h=h)
+    return None
+
+
 def norm_handle(handle: Optional[str]) -> str:
     if not handle:
         return ""
@@ -116,5 +136,5 @@ def clean_display_name(name: str) -> str:
     """Drop invisible format chars (RLM/LRM/zero-width), emoji/symbols and stray punctuation at the edges."""
     name = "".join(ch for ch in name if unicodedata.category(ch) not in {"Cf", "Cc", "Co", "Cs"})
     name = "".join(ch if unicodedata.category(ch) not in {"So", "Sk", "Sm"} else " " for ch in name)
-    name = " ".join(name.split()).strip(" -|•·,.:;_")
+    name = " ".join(name.split()).strip(" -|•·,.:;_(")
     return name
