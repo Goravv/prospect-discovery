@@ -1,35 +1,35 @@
 {
   "success": true,
   "query": "Restaurant owners in Dubai UAE",
-  "total_prospects": 13,
+  "total_prospects": 16,
   "prospects": [
     {
-      "name": "Ziad Kamel",
+      "name": "Aisha Shakoor",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/ziad-kamel"
+          "link": "https://www.linkedin.com/in/aisha-shakoor-924777243"
         }
       ]
     },
     {
-      "name": "Hadi Aknin",
+      "name": "Owner of Shamla Mandi Restaurant",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/hadiaknin"
+          "link": "https://www.linkedin.com/in/shamla-mandi-restaurant-771437335"
         }
       ]
     },
     {
-      "name": "Gary Holliday",
+      "name": "Noora Saeed",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/garyholliday"
+          "link": "https://www.linkedin.com/in/noora-saeed"
         }
       ]
     },
@@ -44,16 +44,24 @@
       ]
     },
     {
-      "name": "BIK Hospitality",
+      "name": "Kish Restaurant Dubai",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
-          "platform": "Email",
-          "link": "mailto:pr@bikrestaurants.com"
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/kishrestaurantsofficial"
+        },
+        {
+          "platform": "Facebook",
+          "link": "https://www.facebook.com/kishrestaurantsofficial"
         },
         {
           "platform": "Email",
-          "link": "mailto:info@bikrestaurants.com"
+          "link": "mailto:hello@thekishrestaurant.com"
+        },
+        {
+          "platform": "Phone",
+          "link": "tel:+97142861610"
         }
       ]
     },
@@ -68,52 +76,21 @@
       ]
     },
     {
-      "name": "MughalEAzam Restaurant Dubai",
-      "location": "Dubai, United Arab Emirates",
+      "name": "Rahil Khan",
       "social_link": [
         {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@mughaleazamrestaurantdubai8976"
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/rahil-khan-145499122"
         }
       ]
     },
     {
-      "name": "Hungry Hut Restaurant Dubai Silicon Oasis",
+      "name": "Deniz Restaurant Dubai",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
           "platform": "YouTube",
-          "link": "https://www.youtube.com/@hungryhutrestaurantdubaisi569"
-        }
-      ]
-    },
-    {
-      "name": "EMIRATES SEA RESTAURANT",
-      "location": "Dubai, United Arab Emirates",
-      "social_link": [
-        {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@emiratessearestaurant9046"
-        }
-      ]
-    },
-    {
-      "name": "Dining Delights Restaurant Dubai",
-      "location": "Dubai, United Arab Emirates",
-      "social_link": [
-        {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@diningdelightsrestaurantdu6389"
-        }
-      ]
-    },
-    {
-      "name": "Kira Restaurant Dubai",
-      "location": "Dubai, United Arab Emirates",
-      "social_link": [
-        {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@kirarestaurant"
+          "link": "https://www.youtube.com/@denizdubairestaurant"
         }
       ]
     },
@@ -128,12 +105,72 @@
       ]
     },
     {
-      "name": "Restaurant Manager (Dubai)",
+      "name": "Kira Restaurant Dubai",
       "location": "Dubai, United Arab Emirates",
       "social_link": [
         {
-          "platform": "Instagram",
-          "link": "https://www.instagram.com/letocaffe.official"
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@kirarestaurant"
+        }
+      ]
+    },
+    {
+      "name": "MughalEAzam Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@mughaleazamrestaurantdubai8976"
+        }
+      ]
+    },
+    {
+      "name": "The Deck Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@thedeckrestaurantdubaidubai"
+        }
+      ]
+    },
+    {
+      "name": "Besar Restaurant Dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@besarrestaurantdubai"
+        }
+      ]
+    },
+    {
+      "name": "Eat and drink restaurant dubai",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@mufeeddyd"
+        }
+      ]
+    },
+    {
+      "name": "Jadore Dubai Restaurant",
+      "location": "Dubai, United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@jadoredubai.dinnershow"
+        }
+      ]
+    },
+    {
+      "name": "EMIRATES SEA RESTAURANT",
+      "location": "United Arab Emirates",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@emiratessearestaurant9046"
         }
       ]
     }

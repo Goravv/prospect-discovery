@@ -4,44 +4,16 @@
   "total_prospects": 25,
   "prospects": [
     {
-      "name": "Fasturtle",
+      "name": "Eric Lituchy",
       "location": "New York, United States",
       "social_link": [
         {
-          "platform": "YouTube",
-          "link": "https://www.youtube.com/@ftmediadigital"
-        },
-        {
-          "platform": "Instagram",
-          "link": "https://www.instagram.com/fasturtle_digital"
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/ericlituchy"
         },
         {
           "platform": "Facebook",
-          "link": "https://www.facebook.com/fasturtle.digital"
-        }
-      ]
-    },
-    {
-      "name": "Phil Frost",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/philfrost"
-        },
-        {
-          "platform": "X",
-          "link": "https://x.com/pcfrost"
-        }
-      ]
-    },
-    {
-      "name": "Gabriel Shaoolian",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/gabrielshaoolian"
+          "link": "https://www.facebook.com/elituchy"
         }
       ]
     },
@@ -56,42 +28,12 @@
       ]
     },
     {
-      "name": "SEO NYC",
+      "name": "Yauheni Chvanau",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/seo-nyc-92a24030"
-        }
-      ]
-    },
-    {
-      "name": "David Seo",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/david-seo-236a5b13"
-        }
-      ]
-    },
-    {
-      "name": "Eric Lituchy",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/ericlituchy"
-        }
-      ]
-    },
-    {
-      "name": "Andrea Shaw",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "LinkedIn",
-          "link": "https://www.linkedin.com/in/andreabertola"
+          "link": "https://www.linkedin.com/in/yauhenichvanau"
         }
       ]
     },
@@ -106,6 +48,26 @@
       ]
     },
     {
+      "name": "Andrea Shaw",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/andreabertola"
+        }
+      ]
+    },
+    {
+      "name": "Phil Frost",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "LinkedIn",
+          "link": "https://www.linkedin.com/in/philfrost"
+        }
+      ]
+    },
+    {
       "name": "iPullRank Digital Marketing Agency",
       "location": "New York, United States",
       "social_link": [
@@ -116,22 +78,12 @@
       ]
     },
     {
-      "name": "Sure Oak",
+      "name": "Sam Sherman",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "X",
-          "link": "https://x.com/SureOak"
-        }
-      ]
-    },
-    {
-      "name": "John Wilson",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "Facebook",
-          "link": "https://www.facebook.com/acs.web"
+          "link": "https://x.com/SMSherman"
         }
       ]
     },
@@ -146,12 +98,72 @@
       ]
     },
     {
-      "name": "Branding New York City",
+      "name": "ShiruDigi",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Threads",
+          "link": "https://www.threads.net/@shirudigi"
+        }
+      ]
+    },
+    {
+      "name": "Darlenne Helena",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Threads",
+          "link": "https://www.threads.net/@digitaldarlenne"
+        }
+      ]
+    },
+    {
+      "name": "David Shapiro",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Threads",
+          "link": "https://www.threads.net/@davidshapironyc"
+        }
+      ]
+    },
+    {
+      "name": "Thrive Internet Marketing Agency",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "X",
-          "link": "https://x.com/BrandingNYCity"
+          "link": "https://x.com/ThriveAgency"
+        },
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@thriveagency"
+        },
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/thriveinternetmarketingagency"
+        },
+        {
+          "platform": "Facebook",
+          "link": "https://www.facebook.com/ThriveAgency"
+        },
+        {
+          "platform": "Phone",
+          "link": "tel:+18669084748"
+        },
+        {
+          "platform": "Phone",
+          "link": "tel:+13159301001"
+        }
+      ]
+    },
+    {
+      "name": "Maurice Rahmey",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "X",
+          "link": "https://x.com/mrahmey"
         }
       ]
     },
@@ -166,22 +178,12 @@
       ]
     },
     {
-      "name": "HUNTER Digital Marketing Agency",
+      "name": "Ray Jones Digital",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "X",
-          "link": "https://x.com/hunterdigitalm2"
-        }
-      ]
-    },
-    {
-      "name": "Noah Igler",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "X",
-          "link": "https://x.com/noahiglerSEO"
+          "link": "https://x.com/rayjones_seo"
         }
       ]
     },
@@ -196,52 +198,22 @@
       ]
     },
     {
+      "name": "WhosTalkin SEO New York City",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "Instagram",
+          "link": "https://www.instagram.com/seonewyorkcity"
+        }
+      ]
+    },
+    {
       "name": "Clickmen Digital Marketing Agency",
       "location": "New York, United States",
       "social_link": [
         {
           "platform": "Facebook",
           "link": "https://www.facebook.com/Clickmen.us"
-        }
-      ]
-    },
-    {
-      "name": "Mind Marketing Digital Agency",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "Facebook",
-          "link": "https://www.facebook.com/mindmarketingusa"
-        }
-      ]
-    },
-    {
-      "name": "Ebrandz",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "Facebook",
-          "link": "https://www.facebook.com/eBrandzInc"
-        }
-      ]
-    },
-    {
-      "name": "SEO Web Designers",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "Facebook",
-          "link": "https://www.facebook.com/seowebdesigners.net"
-        }
-      ]
-    },
-    {
-      "name": "Seo Fox",
-      "location": "New York, United States",
-      "social_link": [
-        {
-          "platform": "Facebook",
-          "link": "https://www.facebook.com/theseofox"
         }
       ]
     },
@@ -256,12 +228,52 @@
       ]
     },
     {
-      "name": "Magnitude Digital",
+      "name": "Vulp Digital Marketing & SEO",
       "location": "New York, United States",
       "social_link": [
         {
-          "platform": "Threads",
-          "link": "https://www.threads.net/@magnitudedigital"
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@vulpdigitalmarketingseo7702"
+        }
+      ]
+    },
+    {
+      "name": "Mitra Creative - New York City, New York Web Design and Digital Marketing",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@mitracreativenewyork"
+        }
+      ]
+    },
+    {
+      "name": "Chimera SEO New York",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@chimeraseonewyork7955"
+        }
+      ]
+    },
+    {
+      "name": "Hunter Digital Marketing Agency",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@hunterdigitalmarketingagency"
+        }
+      ]
+    },
+    {
+      "name": "SEO Company NYC - MyMediaPal.com",
+      "location": "New York, United States",
+      "social_link": [
+        {
+          "platform": "YouTube",
+          "link": "https://www.youtube.com/@seocompanynycmymediapalcom"
         }
       ]
     }
