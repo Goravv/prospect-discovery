@@ -202,3 +202,14 @@ profiles/posts the search engine has indexed with both the interest and the city
 - Location for search-discovered profiles is **inferred** from public text unless a structured field exists (YouTube country) — `?debug=true` shows which.
 - Caches are in-process; use Redis for multi-instance deployments.
 - No credentials are committed; `.env` is git-ignored. API keys are sent in headers (`X-API-KEY`, `x-goog-api-key`), never in URLs, and HTTP client URL logging is disabled, so keys never appear in logs.
+
+## 9. Screenshots
+| | |
+|---|---|
+| Health check | ![](screenshots/01_health.png) |
+| Swagger docs | ![](screenshots/02_docs.png) |
+| Request | ![](screenshots/03_request.png) |
+| Response | ![](screenshots/04_response.png) |
+| Debug funnel | ![](screenshots/05_debug_funnel.png) |
+| Invalid query (422) | ![](screenshots/06_invalid_query.png) |
+| Live test run | ![](screenshots/07_test_run.png) |
